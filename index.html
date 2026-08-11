@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MED VJR PR PORTAL - ระบบข่าวประชาสัมพันธ์องค์กร</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f5fa',
+                            100: '#e1ebf5',
+                            200: '#c3d7eb',
+                            300: '#96badf',
+                            400: '#6298d0',
+                            500: '#3b78be',
+                            600: '#2a5ea1',
+                            700: '#224b82',
+                            800: '#1f406d',
+                            900: '#1c375b',
+                            950: '#0b1626',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                            accent: '#D4AF37',
+                            light: '#FDF0CD',
+                            dark: '#9A7B1C'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Prompt', 'Kanit', 'Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 20px -3px rgba(245, 158, 11, 0.35)',
+                        'gold-sm': '0 0 10px rgba(212, 175, 55, 0.25)',
+                        'navy-glow': '0 10px 25px -5px rgba(11, 22, 38, 0.4)',
+                    }
+                }
+            }
+        };
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        }
+        .dark .glass-header {
+            background: rgba(11, 22, 38, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+        }
+        .navy-gradient-bg {
+            background: linear-gradient(135deg, #0b1626 0%, #1c375b 60%, #2a5ea1 100%);
+        }
+        .card-gold-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-gold-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px -5px rgba(245, 158, 11, 0.2), 0 8px 10px -6px rgba(11, 22, 38, 0.1);
+        }
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-move {
+            display: inline-block;
+            animation: ticker 28s linear infinite;
+        }
+        .ticker-move:hover {
+            animation-play-state: paused;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(11, 22, 38, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(217, 119, 6, 0.8);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-navy-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col selection:bg-gold-500 selection:text-white">
+
+    <header class="sticky top-0 z-40 glass-header shadow-md transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Brand (MED VJR Vector Logo) -->
+                <div class="flex items-center space-x-3.5 cursor-pointer group" onclick="navigateTo('home')">
+                    <div class="h-13 w-auto px-4 py-1.5 rounded-2xl bg-white dark:bg-navy-900 border border-gold-400/40 dark:border-gold-500/30 shadow-gold-sm flex flex-col items-center justify-center transform group-hover:scale-105 transition-all">
+                        <svg class="h-10 w-auto" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="80" y="48" font-family="'Prompt', sans-serif" font-weight="800" font-size="52" fill="#f59e0b" text-anchor="middle" letter-spacing="2">MED</text>
+                            <g>
+                                <text x="80" y="102" font-family="'Prompt', sans-serif" font-weight="900" font-size="54" fill="#2a5ea1" text-anchor="middle" letter-spacing="1">VJR</text>
+                                <rect x="74" y="60" width="12" height="4" rx="1" fill="#f59e0b" />
+                                <rect x="78" y="56" width="4" height="12" rx="1" fill="#f59e0b" />
+                            </g>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1">
+                            <span class="text-xl sm:text-2xl font-black gold-gradient-text tracking-tight">MED</span>
+                            <span class="text-xl sm:text-2xl font-black text-navy-700 dark:text-navy-300 tracking-tight">VJR</span>
+                            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full gold-gradient-bg text-navy-950 font-extrabold ml-1.5 shadow-sm uppercase tracking-wider">PR PORTAL</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block">งานสื่อสารและส่งเสริมภาพลักษณ์</p>
+                    </div>
+                </div>
+
+                <!-- Main Top Navigation Links (Desktop) -->
+                <nav class="hidden lg:flex items-center space-x-1.5 font-medium text-xs sm:text-sm">
+                    <button onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-900 hover:text-gold-600 dark:hover:text-gold-400 transition-all flex items-center space-x-2 font-semibold">
+                        <i class="fa-solid fa-house text-gold-500"></i>
+                        <span>หน้าแรก</span>
+                    </button>
+                    <button onclick="navigateTo('vision')" class="px-3.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-900 hover:text-gold-600 dark:hover:text-gold-400 transition-all flex items-center space-x-2 font-semibold">
+                        <i class="fa-solid fa-eye text-gold-500"></i>
+                        <span>วิสัยทัศน์</span>
+                    </button>
+                    <button onclick="navigateTo('history')" class="px-3.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-900 hover:text-gold-600 dark:hover:text-gold-400 transition-all flex items-center space-x-2 font-semibold">
+                        <i class="fa-solid fa-landmark text-gold-500"></i>
+                        <span>ประวัติองค์กร</span>
+                    </button>
+                    <button onclick="navigateTo('executives')" class="px-3.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-900 hover:text-gold-600 dark:hover:text-gold-400 transition-all flex items-center space-x-2 font-semibold">
+                        <i class="fa-solid fa-sitemap text-gold-500"></i>
+                        <span>โครงสร้างผู้บริหาร</span>
+                    </button>
+                </nav>
+
+                <!-- Global Search & Actions -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    
+                    <!-- Search Input -->
+                    <div class="relative hidden md:block w-56 lg:w-64">
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(event)" placeholder="ค้นหาข่าวสาร..." class="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-slate-100 dark:bg-navy-900/80 border border-gold-400/30 dark:border-navy-700 focus:outline-none focus:ring-2 focus:ring-gold-500 transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gold-500 text-xs"></i>
+                    </div>
+
+                    <!-- Language Selector -->
+                    <button onclick="toggleLanguage()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-800 transition-colors flex items-center space-x-1 text-xs font-semibold border border-slate-200/80 dark:border-navy-800" title="สลับภาษา">
+                        <i class="fa-solid fa-globe text-gold-500"></i>
+                        <span id="lang-btn-text">TH</span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-gold-500 hover:bg-gold-50 dark:hover:bg-navy-800 transition-colors border border-slate-200/80 dark:border-navy-800" title="สลับโหมดมืด/สว่าง">
+                        <i class="fa-solid fa-sun text-base dark:hidden"></i>
+                        <i class="fa-solid fa-moon text-base hidden dark:block"></i>
+                    </button>
+
+                    <!-- User Profile / Auth Container -->
+                    <div id="auth-nav-container">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-800">
+                        <i class="fa-solid fa-bars text-lg text-gold-500"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gold-400/20 bg-white/95 dark:bg-navy-950/95 backdrop-blur-md px-4 pt-3 pb-6 space-y-3">
+            <div class="relative w-full">
+                <input type="text" id="mobile-search" onkeyup="handleGlobalSearch(event)" placeholder="ค้นหาข่าวสาร..." class="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-800 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gold-500"></i>
+            </div>
+            <div class="flex flex-col space-y-1.5 font-medium text-sm">
+                <button onclick="navigateTo('home'); toggleMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl hover:bg-gold-50 dark:hover:bg-navy-900 text-gold-600 dark:text-gold-400 font-semibold flex items-center space-x-2"><i class="fa-solid fa-house w-6 text-gold-500"></i><span>หน้าแรก</span></button>
+                <button onclick="navigateTo('vision'); toggleMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl hover:bg-gold-50 dark:hover:bg-navy-900 text-slate-700 dark:text-slate-200 flex items-center space-x-2"><i class="fa-solid fa-eye w-6 text-gold-500"></i><span>วิสัยทัศน์</span></button>
+                <button onclick="navigateTo('history'); toggleMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl hover:bg-gold-50 dark:hover:bg-navy-900 text-slate-700 dark:text-slate-200 flex items-center space-x-2"><i class="fa-solid fa-landmark w-6 text-gold-500"></i><span>ประวัติองค์กร</span></button>
+                <button onclick="navigateTo('executives'); toggleMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl hover:bg-gold-50 dark:hover:bg-navy-900 text-slate-700 dark:text-slate-200 flex items-center space-x-2"><i class="fa-solid fa-sitemap w-6 text-gold-500"></i><span>โครงสร้างผู้บริหาร</span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="navy-gradient-bg text-white text-xs sm:text-sm py-2.5 px-4 shadow-md flex items-center overflow-hidden border-y border-gold-500/30">
+        <div class="flex items-center font-bold px-3 py-1 bg-red-600 text-white rounded-lg shadow-sm text-xs mr-3 flex-shrink-0 animate-pulse border border-red-400/40">
+            <i class="fa-solid fa-bolt mr-1.5 text-gold-300"></i> <span id="txt-breaking">ข่าวด่วน</span>
+        </div>
+        <div class="ticker-wrap text-xs sm:text-sm font-medium">
+            <div class="ticker-move text-slate-100" id="breaking-ticker-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VIEW: HOME -->
+        <div id="view-home" class="space-y-8">
+            <!-- Full Width Big Hero Banner Section -->
+            <section class="space-y-6">
+                <div class="relative rounded-3xl overflow-hidden shadow-navy-glow bg-navy-950 group min-h-[440px] sm:min-h-[520px] lg:min-h-[580px] flex items-end border-2 border-gold-500/40 transition-all" id="hero-banner-container">
+                    <!-- Dynamic Hero Card -->
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="hero-secondary-container">
+                    <!-- Dynamic Secondary Cards -->
+                </div>
+            </section>
+
+            <!-- Category Filter Section -->
+            <section class="bg-white dark:bg-navy-900 rounded-3xl p-5 sm:p-6 shadow-md border border-gold-500/20 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-navy-800 pb-4">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-9 h-9 rounded-xl gold-gradient-bg text-navy-950 flex items-center justify-center font-bold shadow-sm">
+                            <i class="fa-solid fa-filter text-sm"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-base sm:text-lg text-navy-900 dark:text-slate-100">หมวดหมู่ข่าวสารองค์กร</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">เลือกกรองดูรายละเอียดข่าวสารตามประเภท</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-sort" onchange="applyFilters()" class="px-3.5 py-2 text-xs rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-gold-500">
+                            <option value="newest">ล่าสุด (Newest)</option>
+                            <option value="popular">ยอดนิยม (Most Viewed)</option>
+                            <option value="oldest">เก่าที่สุด (Oldest)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5" id="category-pills-container">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- Event Calendar Section -->
+            <section class="bg-white dark:bg-navy-900 rounded-3xl p-5 sm:p-6 shadow-md border border-gold-500/20 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-navy-800 pb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-2xl navy-gradient-bg text-gold-400 flex items-center justify-center text-lg shadow-sm border border-gold-500/30">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-base sm:text-lg text-navy-900 dark:text-slate-100">ปฏิทินกิจกรรมองค์กร MED VJR</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">กำหนดการประชุม การบริการ และกิจกรรมทางวิชาการ</p>
+                        </div>
+                    </div>
+                    <a href="https://calendar.google.com/calendar/u/0?cid=bm11LmFjLnRoXzBsZnZ1dGxibGIxamxqZjlxOHQ4N2JuOWNrQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl gold-gradient-bg text-navy-950 font-bold text-xs shadow-gold-sm hover:opacity-90 transition-opacity flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>เปิดใน Google Calendar</span>
+                    </a>
+                </div>
+
+                <div class="w-full h-[520px] sm:h-[620px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-navy-800 relative shadow-inner">
+                    <iframe 
+                        src="https://calendar.google.com/calendar/embed?src=nmu.ac.th_0lfvutlblb1jljf9q8t87bn9ck%40group.calendar.google.com&ctz=Asia%2FBangkok&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=1" 
+                        style="border:0;" 
+                        class="w-full h-full rounded-2xl" 
+                        frameborder="0" 
+                        scrolling="no"
+                        title="MED VJR Event Calendar">
+                    </iframe>
+                </div>
+            </section>
+
+            <!-- News Grid & Sidebar Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg sm:text-xl font-extrabold flex items-center text-navy-900 dark:text-slate-100">
+                            <span class="w-3 h-7 gold-gradient-bg rounded-full mr-3 shadow-gold-sm"></span>
+                            <span>รายการข่าวสารทั้งหมด</span>
+                        </h3>
+                        <span class="text-xs font-bold text-navy-800 dark:text-gold-400 bg-gold-100 dark:bg-navy-800 px-3.5 py-1.5 rounded-full border border-gold-400/30" id="news-count-badge">0 รายการ</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="news-grid-container">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="space-y-6">
+                    <div class="bg-white dark:bg-navy-900 rounded-3xl p-5 shadow-md border border-gold-500/20 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-navy-800 pb-3">
+                            <h4 class="font-bold text-navy-900 dark:text-slate-100 flex items-center text-sm sm:text-base">
+                                <i class="fa-solid fa-fire text-gold-500 mr-2"></i>
+                                <span>ข่าวยอดนิยม TOP 5</span>
+                            </h4>
+                        </div>
+                        <div class="space-y-3" id="popular-news-widget">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="navy-gradient-bg text-white rounded-3xl p-6 shadow-xl space-y-4 relative overflow-hidden border border-gold-500/30">
+                        <div class="absolute -right-8 -bottom-8 w-28 h-28 bg-gold-500/20 rounded-full blur-2xl"></div>
+                        <h4 class="font-bold text-sm flex items-center gold-gradient-text">
+                            <i class="fa-solid fa-chart-line text-gold-400 mr-2"></i> สถิติระบบข่าวสาร
+                        </h4>
+                        <div class="grid grid-cols-2 gap-3 text-center pt-1">
+                            <div class="bg-white/10 dark:bg-navy-900/60 rounded-2xl p-3.5 backdrop-blur-sm border border-white/10">
+                                <span class="block text-2xl font-black text-gold-400" id="stat-widget-total">0</span>
+                                <span class="text-[11px] text-slate-300">ข่าวที่เผยแพร่</span>
+                            </div>
+                            <div class="bg-white/10 dark:bg-navy-900/60 rounded-2xl p-3.5 backdrop-blur-sm border border-white/10">
+                                <span class="block text-2xl font-black text-emerald-400" id="stat-widget-views">0</span>
+                                <span class="text-[11px] text-slate-300">เข้าชมทั้งหมด</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+        </div>
+
+        <!-- VIEW: DETAIL -->
+        <div id="view-detail" class="hidden space-y-8">
+            <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-gold-500 hover:text-navy-950 shadow-sm border border-gold-400/30 transition-all text-xs font-bold">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับสู่หน้าแรก</span>
+            </button>
+
+            <article class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-10 shadow-lg border border-gold-500/20 space-y-8 max-w-4xl mx-auto" id="news-detail-content">
+                <!-- Detailed news loaded dynamically -->
+            </article>
+
+            <section class="max-w-4xl mx-auto bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-500/20 space-y-6">
+                <h3 class="text-lg font-bold text-navy-900 dark:text-slate-100 flex items-center">
+                    <i class="fa-solid fa-comments text-gold-500 mr-2.5"></i>
+                    <span>ความคิดเห็น</span>
+                </h3>
+
+                <div class="space-y-3">
+                    <div class="flex space-x-3">
+                        <input type="text" id="input-comment" placeholder="เขียนความคิดเห็นของคุณ..." class="flex-grow px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-xs sm:text-sm focus:ring-2 focus:ring-gold-500">
+                        <button onclick="addComment()" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-navy-950 font-bold text-xs shadow-gold-sm hover:opacity-90 transition-opacity">ส่ง</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-navy-800" id="comments-list">
+                    <!-- Comments feed -->
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW: VISION -->
+        <div id="view-vision" class="hidden space-y-8 max-w-5xl mx-auto">
+            <div class="navy-gradient-bg text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gold-500/30 relative overflow-hidden space-y-4">
+                <div class="absolute -right-10 -bottom-10 w-52 h-52 bg-gold-500/20 rounded-full blur-3xl"></div>
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold gold-gradient-bg text-navy-950 shadow-sm">MED VJR Vision</span>
+                <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">วิสัยทัศน์ และ พันธกิจองค์กร</h1>
+                <p class="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">มุ่งสู่ความเป็นเลิศในการให้บริการทางการแพทย์และการประชาสัมพันธ์ข่าวสารองค์กรด้วยนวัตกรรมดิจิทัลที่โปร่งใสและมีประสิทธิภาพ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Vision Card -->
+                <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-gold-500/20 shadow-md space-y-4">
+                    <div class="w-12 h-12 rounded-2xl gold-gradient-bg text-navy-950 flex items-center justify-center text-2xl font-black shadow-gold-sm">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 dark:text-slate-100">วิสัยทัศน์ (Vision)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        "เป็นศูนย์กลางนวัตกรรมและการสื่อสารข้อมูลข่าวสารทางการแพทย์ระดับแนวหน้า มุ่งเน้นความถูกต้อง รวดเร็ว ทันสมัย และเข้าถึงประชาชนอย่างยั่งยืน"
+                    </p>
+                </div>
+
+                <!-- Mission Card -->
+                <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-gold-500/20 shadow-md space-y-4">
+                    <div class="w-12 h-12 rounded-2xl navy-gradient-bg text-gold-400 flex items-center justify-center text-2xl font-black border border-gold-500/30">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 dark:text-slate-100">พันธกิจ (Mission)</h3>
+                    <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2.5 list-disc list-inside leading-relaxed">
+                        <li>เผยแพร่ข้อมูลข่าวสารทางการแพทย์ นวัตกรรมสุขภาพ และกิจกรรมองค์กรสู่สาธารณชน</li>
+                        <li>ยกระดับระบบบริหารจัดการข่าวสารและคลังความรู้องค์กรผ่านเทคโนโลยีดิจิทัล</li>
+                        <li>ส่งเสริมการมีส่วนร่วม การทำงานอย่างโปร่งใส และสร้างเครือข่ายการสื่อสารที่เข้มแข็ง</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: HISTORY -->
+        <div id="view-history" class="hidden space-y-8 max-w-5xl mx-auto">
+            <div class="navy-gradient-bg text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gold-500/30 space-y-4">
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold gold-gradient-bg text-navy-950 shadow-sm">MED VJR Story</span>
+                <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">ประวัติและความเป็นมาขององค์กร</h1>
+                <p class="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">เส้นทางการเติบโต มุ่งมั่นพัฒนาการบริการทางการแพทย์และการประชาสัมพันธ์ข้อมูลข่าวสารสารสนเทศเพื่อสังคม</p>
+            </div>
+
+            <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-10 border border-gold-500/20 shadow-md space-y-8">
+                <div class="relative border-l-2 border-gold-500 ml-4 pl-6 space-y-8">
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-0 w-4 h-4 rounded-full gold-gradient-bg ring-4 ring-gold-100 dark:ring-navy-800"></div>
+                        <span class="text-xs font-bold text-gold-600 dark:text-gold-400">พ.ศ. 2555 (ก่อตั้งองค์กร)</span>
+                        <h3 class="text-base font-bold text-navy-900 dark:text-slate-100 mt-1">เริ่มต้นการให้บริการและการสร้างรากฐาน</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">ก่อตั้งหน่วยงานเพื่อให้บริการทางการแพทย์และสาธารณสุขแก่ประชาชน มุ่งเน้นการจัดระบบบริการสุขภาพที่มีมาตรฐาน</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-navy-600 ring-4 ring-navy-100 dark:ring-navy-800"></div>
+                        <span class="text-xs font-bold text-navy-600 dark:text-navy-300">พ.ศ. 2562 (การเปลี่ยนผ่านสู่ดิจิทัล)</span>
+                        <h3 class="text-base font-bold text-navy-900 dark:text-slate-100 mt-1">พัฒนาระบบสารสนเทศและสื่อประชาสัมพันธ์</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">นำระบบเทคโนโลยีสารสนเทศเข้ามาประยุกต์ใช้ในการให้บริการข่าวสารองค์กรผ่านช่องทางออนไลน์</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-0 w-4 h-4 rounded-full gold-gradient-bg ring-4 ring-gold-100 dark:ring-navy-800"></div>
+                        <span class="text-xs font-bold text-gold-600 dark:text-gold-400">พ.ศ. 2569 (ปัจจุบัน)</span>
+                        <h3 class="text-base font-bold text-navy-900 dark:text-slate-100 mt-1">MED VJR PR Portal ระบบข่าวสารองค์กรยุคใหม่</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">ยกระดับสู่ระบบบริหารจัดการข่าวสารและประกาศองค์กรครบวงจร รองรับระบบ Google Drive Storage & LINE Notification</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: EXECUTIVES -->
+        <div id="view-executives" class="hidden space-y-8 max-w-5xl mx-auto">
+            <div class="navy-gradient-bg text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gold-500/30 space-y-4">
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold gold-gradient-bg text-navy-950 shadow-sm">MED VJR Leadership</span>
+                <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">โครงสร้างผู้บริหารองค์กร</h1>
+                <p class="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">คณะผู้บริหารและหัวหน้าหน่วยงาน มุ่งมั่นขับเคลื่อนองค์กรสู่ความสำเร็จและความเป็นเลิศ</p>
+            </div>
+
+            <!-- Director Top Card -->
+            <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-gold-500/30 shadow-md text-center max-w-md mx-auto space-y-4 relative group">
+                <img id="exec-director-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300" class="w-28 h-28 rounded-full object-cover mx-auto ring-4 ring-gold-500/50 shadow-gold-sm">
+                <div>
+                    <h3 class="text-lg font-bold text-navy-900 dark:text-slate-100" id="exec-director-name">ผู้ดูแลระบบ (Admin)</h3>
+                    <p class="text-xs font-bold text-gold-600 dark:text-gold-400">ผู้อำนวยการ MED VJR / ผู้ดูแลระบบหลัก</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">admin@org.go.th</p>
+                </div>
+            </div>
+
+            <!-- Sub Executives Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-gold-500/20 shadow-sm text-center space-y-3">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" class="w-20 h-20 rounded-full object-cover mx-auto ring-2 ring-navy-500/50">
+                    <div>
+                        <h4 class="text-sm font-bold text-navy-900 dark:text-slate-100">นพ. สมชาย ประเสริฐ</h4>
+                        <p class="text-[11px] font-semibold text-navy-600 dark:text-navy-300">รองผู้อำนวยการฝ่ายวิชาการ</p>
+                        <p class="text-[10px] text-slate-400">somchai@org.go.th</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-gold-500/20 shadow-sm text-center space-y-3">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200" class="w-20 h-20 rounded-full object-cover mx-auto ring-2 ring-emerald-500/50">
+                    <div>
+                        <h4 class="text-sm font-bold text-navy-900 dark:text-slate-100">พญ. ณิชาภา จิตเจริญ</h4>
+                        <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">รองผู้อำนวยการฝ่ายบริหาร</p>
+                        <p class="text-[10px] text-slate-400">nichapa@medvjr.go.th</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-gold-500/20 shadow-sm text-center space-y-3">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200" class="w-20 h-20 rounded-full object-cover mx-auto ring-2 ring-gold-500/50">
+                    <div>
+                        <h4 class="text-sm font-bold text-navy-900 dark:text-slate-100">นายอนันต์ สุขใจ</h4>
+                        <p class="text-[11px] font-semibold text-gold-600 dark:text-gold-400">หัวหน้าฝ่ายประชาสัมพันธ์</p>
+                        <p class="text-[10px] text-slate-400">pr@medvjr.go.th</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <div id="view-dashboard" class="hidden space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-navy-900 p-6 rounded-3xl shadow-md border border-gold-500/20">
+                <div class="flex items-center space-x-4">
+                    <!-- Interactive Profile Avatar with Upload overlay -->
+                    <div class="relative group cursor-pointer" onclick="triggerAvatarUpload()" title="กดเพื่อเปลี่ยนรูปโปรไฟล์">
+                        <img id="dash-user-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-gold-500 transition-all">
+                        <div class="absolute inset-0 bg-navy-950/60 rounded-2xl flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-camera text-sm"></i>
+                        </div>
+                        <input type="file" id="dash-avatar-input" accept="image/*" class="hidden" onchange="handleDashAvatarSelect(event)">
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-navy-900 dark:text-slate-100 flex items-center space-x-2">
+                            <span id="dash-user-name">User Name</span>
+                            <span id="dash-user-role-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full gold-gradient-bg text-navy-950">Member</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" id="dash-user-email">user@org.go.th</p>
+                        <button onclick="triggerAvatarUpload()" class="text-[11px] font-semibold text-gold-600 dark:text-gold-400 hover:underline mt-1 inline-flex items-center space-x-1">
+                            <i class="fa-solid fa-image"></i>
+                            <span>เปลี่ยนรูปโปรไฟล์ / อัปโหลดภาพ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openCreateNewsModal()" class="px-4 py-2.5 rounded-xl gold-gradient-bg text-navy-950 font-bold text-xs sm:text-sm shadow-gold-sm hover:opacity-90 transition-all flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>สร้างข่าวสารใหม่</span>
+                    </button>
+                    <button onclick="handleLogout()" class="px-3.5 py-2.5 rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300 hover:bg-red-100 text-xs sm:text-sm font-semibold transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Tabs -->
+            <div class="flex space-x-2 border-b border-slate-200 dark:border-navy-800 overflow-x-auto pb-1">
+                <button onclick="switchDashTab('overview')" id="tab-btn-overview" class="px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-gold-500 text-gold-600 dark:text-gold-400 whitespace-nowrap">
+                    <i class="fa-solid fa-chart-pie mr-2"></i>ภาพรวมระบบ (Overview)
+                </button>
+                <button onclick="switchDashTab('mynews')" id="tab-btn-mynews" class="px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 dark:hover:text-slate-200 whitespace-nowrap">
+                    <i class="fa-solid fa-newspaper mr-2"></i>ข่าวสารของฉัน (My News)
+                </button>
+                <button onclick="switchDashTab('admin-approval')" id="tab-btn-approval" class="hidden px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 dark:hover:text-slate-200 whitespace-nowrap">
+                    <i class="fa-solid fa-shield-halved mr-2"></i>อนุมัติข่าวสาร (Approvals)
+                    <span id="badge-pending-count" class="ml-1.5 px-2 py-0.5 text-xs bg-amber-500 text-white rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: OVERVIEW -->
+            <div id="dash-tab-overview" class="space-y-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ข่าวทั้งหมด</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-slate-100 mt-1" id="dash-stat-total">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl navy-gradient-bg text-gold-400 flex items-center justify-center text-lg border border-gold-500/30">
+                            <i class="fa-solid fa-newspaper"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">รออนุมัติ</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-amber-500 mt-1" id="dash-stat-pending">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">อนุมัติแล้ว</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-emerald-500 mt-1" id="dash-stat-approved">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ยอดการเข้าชม</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-gold-500 mt-1" id="dash-stat-views">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl gold-gradient-bg text-navy-950 flex items-center justify-center text-lg shadow-gold-sm">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm space-y-4">
+                        <h4 class="font-bold text-navy-900 dark:text-slate-100 text-xs sm:text-sm flex items-center">
+                            <i class="fa-solid fa-chart-line text-gold-500 mr-2"></i> สถิติการโพสต์ข่าวรายเดือน
+                        </h4>
+                        <div class="h-56">
+                            <canvas id="monthlyNewsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-gold-500/20 shadow-sm space-y-4">
+                        <h4 class="font-bold text-navy-900 dark:text-slate-100 text-xs sm:text-sm flex items-center">
+                            <i class="fa-solid fa-chart-pie text-gold-500 mr-2"></i> สัดส่วนข่าวแยกตามหมวดหมู่
+                        </h4>
+                        <div class="h-56 flex justify-center">
+                            <canvas id="categoryPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MY NEWS -->
+            <div id="dash-tab-mynews" class="hidden space-y-4">
+                <div class="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-gold-500/20 shadow-sm space-y-4">
+                    <h3 class="font-bold text-navy-900 dark:text-slate-100 text-base sm:text-lg">ตารางจัดการข่าวสารของคุณ</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-[10px] sm:text-xs uppercase font-semibold text-slate-500 dark:text-slate-400">
+                                <tr>
+                                    <th class="px-4 py-3 rounded-l-xl">ข่าวสาร</th>
+                                    <th class="px-4 py-3">หมวดหมู่</th>
+                                    <th class="px-4 py-3">สถานะ</th>
+                                    <th class="px-4 py-3">ยอดวิว</th>
+                                    <th class="px-4 py-3">วันที่สร้าง</th>
+                                    <th class="px-4 py-3 text-right rounded-r-xl">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-news-table-body" class="divide-y divide-slate-100 dark:divide-navy-800">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ADMIN APPROVAL QUEUE -->
+            <div id="dash-tab-admin-approval" class="hidden space-y-4">
+                <div class="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-gold-500/20 shadow-sm space-y-4">
+                    <h3 class="font-bold text-navy-900 dark:text-slate-100 text-base sm:text-lg flex items-center">
+                        <i class="fa-solid fa-list-check text-gold-500 mr-2"></i> รายการข่าวสารที่รอการตรวจสอบอนุมัติ
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-[10px] sm:text-xs uppercase font-semibold text-slate-500 dark:text-slate-400">
+                                <tr>
+                                    <th class="px-4 py-3 rounded-l-xl">ข่าวสาร</th>
+                                    <th class="px-4 py-3">ผู้เขียน</th>
+                                    <th class="px-4 py-3">หมวดหมู่</th>
+                                    <th class="px-4 py-3">วันที่ส่ง</th>
+                                    <th class="px-4 py-3 text-right rounded-r-xl">การอนุมัติ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-approval-table-body" class="divide-y divide-slate-100 dark:divide-navy-800">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL: LOGIN -->
+    <div id="modal-login" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-navy-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative border border-gold-500/30">
+            <button onclick="closeModal('modal-login')" class="absolute top-5 right-5 text-slate-400 hover:text-gold-500">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="text-center space-y-2 mb-6">
+                <div class="w-12 h-12 rounded-2xl navy-gradient-bg text-gold-400 border border-gold-500/30 flex items-center justify-center mx-auto text-xl shadow-md">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-navy-900 dark:text-slate-100">เข้าสู่ระบบ (Login)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">กรอกอีเมลและรหัสผ่านเพื่อเข้าสู่ระบบบริหารจัดการข่าวสาร</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">อีเมล (Email)</label>
+                    <input type="email" id="login-email" required placeholder="admin@org.go.th" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">รหัสผ่าน (Password)</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="pt-2 border-t border-slate-100 dark:border-navy-800">
+                    <p class="text-[11px] font-semibold text-slate-400 mb-2">เข้าสู่ระบบด่วน (Quick Presets):</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setPresetLogin('admin')" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-navy-800 hover:bg-amber-100 text-amber-700 dark:text-gold-400 text-xs font-bold flex items-center justify-center space-x-1 transition-colors border border-amber-200 dark:border-navy-700">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>Admin Admin</span>
+                        </button>
+                        <button type="button" onclick="setPresetLogin('member')" class="px-3 py-2 rounded-xl bg-navy-50 dark:bg-navy-800 hover:bg-navy-100 text-navy-700 dark:text-navy-200 text-xs font-bold flex items-center justify-center space-x-1 transition-colors border border-navy-200 dark:border-navy-700">
+                            <i class="fa-solid fa-user"></i>
+                            <span>Member User</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl gold-gradient-bg text-navy-950 font-bold text-sm shadow-gold-sm hover:opacity-90 transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>เข้าสู่ระบบ</span>
+                </button>
+            </form>
+
+            <div class="pt-4 mt-2 text-center border-t border-slate-100 dark:border-navy-800">
+                <p class="text-xs text-slate-500">ยังไม่มีบัญชีผู้ใช้งาน? 
+                    <button onclick="closeModal('modal-login'); openModal('modal-register')" class="text-gold-600 dark:text-gold-400 font-bold hover:underline">สมัครสมาชิกที่นี่</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTER (ระบบสมัครสมาชิกผู้ดูแล/สมาชิก) -->
+    <div id="modal-register" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-navy-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-gold-500/30 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-register')" class="absolute top-5 right-5 text-slate-400 hover:text-gold-500">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="text-center space-y-2 mb-6">
+                <div class="w-12 h-12 rounded-2xl gold-gradient-bg text-navy-950 flex items-center justify-center mx-auto text-xl shadow-md">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h3 class="text-xl font-bold text-navy-900 dark:text-slate-100">สมัครสมาชิกผู้ดูแล / บุคลากร</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">กรอกข้อมูลเพื่อลงทะเบียนสร้างบัญชีผู้ใช้งานใหม่</p>
+            </div>
+            
+            <form onsubmit="handleRegister(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ชื่อ-นามสกุล <span class="text-red-500">*</span></label>
+                    <input type="text" id="reg-name" required placeholder="ดร.นพ. สุรศักดิ์ วิเศษปราการ" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">อีเมล (Email) <span class="text-red-500">*</span></label>
+                    <input type="email" id="reg-email" required placeholder="admin.new@medvjr.go.th" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">รหัสผ่าน <span class="text-red-500">*</span></label>
+                        <input type="password" id="reg-password" required placeholder="อย่างน้อย 6 หลัก" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ยืนยันรหัสผ่าน <span class="text-red-500">*</span></label>
+                        <input type="password" id="reg-confirm-password" required placeholder="พิมพ์รหัสซ้ำ" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ประเภทสิทธิ์ผู้ใช้งาน <span class="text-red-500">*</span></label>
+                    <select id="reg-role" required class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                        <option value="Admin">ผู้ดูแลระบบ (Admin)</option>
+                        <option value="Member">สมาชิกทั่วไป (Member)</option>
+                    </select>
+                </div>
+
+                <!-- Avatar Upload Section in Registration -->
+                <div class="space-y-2">
+                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">รูปภาพโปรไฟล์ (อัปโหลดขึ้น Google Drive)</label>
+                    <div onclick="document.getElementById('reg-avatar-file').click()" class="border-2 border-dashed border-gold-400/50 dark:border-navy-700 hover:border-gold-500 rounded-2xl p-3 text-center cursor-pointer bg-amber-50/20 dark:bg-navy-800/40 transition-colors">
+                        <input type="file" id="reg-avatar-file" accept="image/*" class="hidden" onchange="handleRegAvatarSelect(event)">
+                        <div id="reg-avatar-idle" class="space-y-1">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl text-gold-500"></i>
+                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">เลือกรูปภาพโปรไฟล์</p>
+                        </div>
+                        <div id="reg-avatar-loading" class="hidden py-1">
+                            <i class="fa-solid fa-circle-notch fa-spin text-lg text-gold-500"></i>
+                            <p class="text-[11px] text-gold-600">กำลังอัปโหลดภาพโปรไฟล์...</p>
+                        </div>
+                        <div id="reg-avatar-preview" class="hidden">
+                            <img id="reg-avatar-img" src="" class="w-16 h-16 rounded-full object-cover mx-auto ring-2 ring-gold-500">
+                        </div>
+                    </div>
+                    <input type="hidden" id="reg-avatar-url">
+                </div>
+
+                <button type="submit" id="btn-register-submit" class="w-full py-3 rounded-xl gold-gradient-bg text-navy-950 font-bold text-sm shadow-gold-sm hover:opacity-90 transition-all flex items-center justify-center space-x-2 mt-2">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>ยืนยันการสมัครสมาชิก</span>
+                </button>
+            </form>
+
+            <div class="pt-4 mt-2 text-center border-t border-slate-100 dark:border-navy-800">
+                <p class="text-xs text-slate-500">มีบัญชีผู้ใช้งานอยู่แล้ว? 
+                    <button onclick="closeModal('modal-register'); openModal('modal-login')" class="text-gold-600 dark:text-gold-400 font-bold hover:underline">เข้าสู่ระบบที่นี่</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT NEWS -->
+    <div id="modal-news-form" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-navy-900 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative border border-gold-500/30 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-news-form')" class="absolute top-5 right-5 text-slate-400 hover:text-gold-500">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold text-navy-900 dark:text-slate-100 mb-4" id="news-modal-title">สร้างข่าวประชาสัมพันธ์</h3>
+
+            <form onsubmit="handleSaveNews(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="hidden" id="form-news-id">
+
+                <div>
+                    <label class="block font-semibold mb-1">หัวข้อข่าวสาร <span class="text-red-500">*</span></label>
+                    <input type="text" id="form-news-title" required placeholder="ระบุหัวข้อข่าวสาร..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
+                        <select id="form-news-category" required class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                            <!-- Categories populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">วันที่เผยแพร่</label>
+                        <input type="date" id="form-news-pubdate" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                    </div>
+                </div>
+
+                <!-- GOOGLE DRIVE IMAGE UPLOADER -->
+                <div class="space-y-2">
+                    <label class="block font-semibold mb-1">ภาพหน้าปกหลัก (อัปโหลดขึ้น Google Drive)</label>
+                    
+                    <div id="drive-upload-zone" onclick="document.getElementById('form-news-file').click()" class="border-2 border-dashed border-gold-400/50 dark:border-navy-700 hover:border-gold-500 rounded-2xl p-4 text-center cursor-pointer bg-amber-50/30 dark:bg-navy-800/40 transition-colors">
+                        <input type="file" id="form-news-file" accept="image/*" class="hidden" onchange="handleDriveImageSelect(event)">
+                        <div id="upload-idle-state" class="space-y-2">
+                            <div class="w-10 h-10 rounded-full gold-gradient-bg text-navy-950 flex items-center justify-center mx-auto text-lg shadow-gold-sm">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">กดที่นี่เพื่อเลือกรูปภาพ หรือลากรูปมาวาง</p>
+                            <p class="text-[10px] text-slate-400">ภาพจะถูกบันทึกลงโฟลเดอร์ PR_News_Images ใน Google Drive อัตโนมัติ</p>
+                        </div>
+                        
+                        <div id="upload-loading-state" class="hidden space-y-2 py-2">
+                            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-gold-500"></i>
+                            <p class="text-xs font-semibold text-gold-600 dark:text-gold-400">กำลังอัปโหลดรูปภาพไปยัง Google Drive...</p>
+                        </div>
+
+                        <div id="upload-preview-state" class="hidden relative inline-block">
+                            <img id="drive-preview-img" src="" class="h-32 rounded-xl object-cover border border-slate-200 shadow-sm mx-auto">
+                            <span class="absolute top-1 right-1 bg-emerald-500 text-white rounded-full text-xs p-1 shadow"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-1">
+                        <i class="fa-solid fa-link text-slate-400 text-xs"></i>
+                        <input type="text" id="form-news-image" placeholder="หรือใส่ Image URL โดยตรง (https://...)" class="w-full px-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:ring-2 focus:ring-gold-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">รายละเอียดข่าวประชาสัมพันธ์ <span class="text-red-500">*</span></label>
+                    <div id="form-news-detail" contenteditable="true" class="p-4 rounded-xl border border-slate-200 dark:border-navy-700 min-h-[140px] bg-white dark:bg-navy-950 focus:outline-none">
+                        พิมพ์รายละเอียดข่าวที่นี่...
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('modal-news-form')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-semibold">ยกเลิก</button>
+                    <button type="submit" id="btn-save-news-submit" class="px-6 py-2.5 rounded-xl gold-gradient-bg text-navy-950 font-bold shadow-gold-sm hover:opacity-90 transition-all">บันทึกข่าวสาร</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION: Set your Google Apps Script Web App Deployment URL here
+        // IMPORTANT: Replace this URL with your actual deployed Web App URL from Apps Script!
+        var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxN8XN2bLW2XFpou6GoG1nGLm3n_O5nwu1Y4yjcFY_PFjJnVLiEKccaqPz4lxnJN0goZA/exec';
+
+        // GLOBAL APP STATE (ALWAYS REQUIRE LOGIN ON PAGE RELOAD)
+        var APP_STATE = {
+            currentUser: null, // Always starts logged out! No persistent session state!
+            lang: 'TH',
+            currentView: 'home',
+            selectedCategory: 'all',
+            searchQuery: '',
+            currentNewsId: null,
+            users: [
+                {
+                    UserID: 'ADMIN01',
+                    Name: 'ผู้ดูแลระบบ (Admin)',
+                    Email: 'admin@org.go.th',
+                    Role: 'Admin',
+                    Avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'
+                },
+                {
+                    UserID: 'USR001',
+                    Name: 'สมชาย ประเสริฐ',
+                    Email: 'somchai@org.go.th',
+                    Role: 'Member',
+                    Avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'
+                }
+            ],
+            categories: [
+                { CatID: 'CAT01', Name: 'ข่าวประชาสัมพันธ์', Color: '#f59e0b' },
+                { CatID: 'CAT02', Name: 'ข่าวกิจกรรม', Color: '#2a5ea1' },
+                { CatID: 'CAT03', Name: 'ข่าวด่วน', Color: '#ef4444' },
+                { CatID: 'CAT04', Name: 'ข่าววิชาการ', Color: '#8b5cf6' },
+                { CatID: 'CAT05', Name: 'ประกาศองค์กร', Color: '#10b981' }
+            ],
+            news: [
+                {
+                    NewsID: 'N001',
+                    Title: 'ประกาศจัดงานการประชุมสัมมนาวิชาการระดับชาติ ประจำปี 2026',
+                    Detail: 'ขอเชิญบุคลากรทางการแพทย์และผู้สนใจเข้าร่วมงานสัมมนาวิชาการประจำปี เพื่อแลกเปลี่ยนความรู้ด้านเทคโนโลยีนวัตกรรมดิจิทัลทางการแพทย์และการพัฒนาองค์กรอย่างยั่งยืน',
+                    Category: 'ข่าววิชาการ',
+                    Image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+                    Author: 'ฝ่ายประชาสัมพันธ์องค์กร',
+                    UserID: 'USR001',
+                    Status: 'Approved',
+                    Views: 1240,
+                    CreateDate: '2026-08-01',
+                    IsPinned: true,
+                    IsBreaking: false,
+                    Comments: [{ user: 'อนันต์ สุขใจ', text: 'สอบถามเรื่องการลงทะเบียนล่วงหน้าครับ', date: '2026-08-02' }]
+                },
+                {
+                    NewsID: 'N002',
+                    Title: 'ด่วนที่สุด! ปิดทำการระบบบริการออนไลน์ชั่วคราวเพื่อปรับปรุงระบบ',
+                    Detail: 'เนื่องด้วยมีการปิดปรับปรุงเครื่องเซิร์ฟเวอร์หลักเพื่อเพิ่มประสิทธิภาพความปลอดภัยของข้อมูล ระบบจะปิดให้บริการชั่วคราวในคืนวันเสาร์นี้',
+                    Category: 'ข่าวด่วน',
+                    Image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800',
+                    Author: 'ศูนย์เทคโนโลยีสารสนเทศ',
+                    UserID: 'ADMIN01',
+                    Status: 'Approved',
+                    Views: 3500,
+                    CreateDate: '2026-08-08',
+                    IsPinned: true,
+                    IsBreaking: true,
+                    Comments: []
+                },
+                {
+                    NewsID: 'N003',
+                    Title: 'โครงการอบรมเชิงปฏิบัติการพัฒนาทักษะดิจิทัลสำหรับบุคลากร',
+                    Detail: 'หลักสูตรการนำเทคโนโลยี AI และ Google Apps Script มาประยุกต์ใช้ในการทำงานประจำวัน เพื่อเพิ่มประสิทธิภาพและลดขั้นตอนงานเอกสาร',
+                    Category: 'ข่าวกิจกรรม',
+                    Image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800',
+                    Author: 'สมชาย ประเสริฐ',
+                    UserID: 'USR001',
+                    Status: 'Pending',
+                    Views: 120,
+                    CreateDate: '2026-08-09',
+                    IsPinned: false,
+                    IsBreaking: false,
+                    Comments: []
+                }
+            ]
+        };
+
+        // HELPER TO CALL GAS BACKEND FROM GITHUB PAGES OR GAS IFRAME
+        function callGasBackend(action, data, successCb, failureCb) {
+            data = data || {};
+            data.action = action;
+
+            // Option A: Running inside Google Apps Script Environment
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                var runner = google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (successCb) successCb(res);
+                    })
+                    .withFailureHandler(function(err) {
+                        if (failureCb) failureCb(err);
+                    });
+
+                if (action === 'getAllData') runner.apiGetAllData();
+                else if (action === 'login') runner.apiLoginUser(data.email, data.password);
+                else if (action === 'register') runner.apiRegisterUser(data);
+                else if (action === 'saveNews') runner.apiSaveNews(data);
+                else if (action === 'approveNews') runner.apiApproveNews(data.newsId, data.status);
+                else if (action === 'deleteNews') runner.apiDeleteNews(data.newsId);
+                else if (action === 'saveComment') runner.apiSaveComment(data);
+                else if (action === 'uploadFile') runner.uploadFileToDrive(data.base64Data, data.fileName);
+                else if (action === 'updateAvatar') runner.apiUpdateProfileAvatar(data.userId, data.avatarUrl);
+                return;
+            }
+
+            // Option B: Running Standalone on GitHub Pages via HTTP REST API
+            if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('YOUR_DEPLOYMENT_ID')) {
+                fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data)
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(res) {
+                    if (successCb) successCb(res);
+                })
+                .catch(function(err) {
+                    console.error('Fetch API Error:', err);
+                    if (failureCb) failureCb(err);
+                });
+                return;
+            }
+
+            // Fallback for local testing without GAS URL configured
+            console.warn('Running in standalone mode with mock data fallback.');
+            if (successCb) {
+                if (action === 'getAllData') successCb({ success: true, news: APP_STATE.news, categories: APP_STATE.categories });
+                else if (action === 'login') {
+                    var matched = APP_STATE.users.find(function(u) { return u.Email.toLowerCase() === (data.email || '').toLowerCase(); });
+                    if (matched) successCb({ success: true, user: matched });
+                    else successCb({ success: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' });
+                }
+                else successCb({ success: true });
+            }
+        }
+
+        // GLOBAL UI HELPERS
+        function openModal(id) {
+            var modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            var modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleMobileMenu() {
+            var menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function navigateTo(view, newsId) {
+            APP_STATE.currentView = view;
+            var views = ['home', 'detail', 'dashboard', 'vision', 'history', 'executives'];
+            views.forEach(function(v) {
+                var el = document.getElementById('view-' + v);
+                if (el) el.classList.add('hidden');
+            });
+
+            var target = document.getElementById('view-' + view);
+            if (target) target.classList.remove('hidden');
+
+            if (view === 'home') {
+                renderNewsGrid();
+            } else if (view === 'detail') {
+                if (newsId) {
+                    APP_STATE.currentNewsId = newsId;
+                    renderNewsDetail(newsId);
+                }
+            } else if (view === 'dashboard') {
+                renderDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleLanguage() {
+            APP_STATE.lang = APP_STATE.lang === 'TH' ? 'EN' : 'TH';
+            document.getElementById('lang-btn-text').innerText = APP_STATE.lang;
+        }
+
+        function setPresetLogin(role) {
+            if (role === 'admin') {
+                document.getElementById('login-email').value = 'admin@org.go.th';
+                document.getElementById('login-password').value = '123456';
+            } else {
+                document.getElementById('login-email').value = 'somchai@org.go.th';
+                document.getElementById('login-password').value = '123456';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            var email = document.getElementById('login-email').value.trim();
+            var password = document.getElementById('login-password').value;
+
+            document.getElementById('btn-login-submit').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังตรวจสอบ...</span>';
+            
+            callGasBackend('login', { email: email, password: password }, function(res) {
+                document.getElementById('btn-login-submit').innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>เข้าสู่ระบบ</span>';
+                if (res && res.success) {
+                    APP_STATE.currentUser = res.user;
+                    closeModal('modal-login');
+                    renderAuthNav();
+                    Swal.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ', text: 'ยินดีต้อนรับ ' + res.user.Name, toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 });
+                    navigateTo('dashboard');
+                } else {
+                    Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res ? res.message : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' });
+                }
+            }, function(err) {
+                document.getElementById('btn-login-submit').innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>เข้าสู่ระบบ</span>';
+                Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err ? err.toString() : 'ไม่สามารถเชื่อมต่อระบบได้' });
+            });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            var name = document.getElementById('reg-name').value.trim();
+            var email = document.getElementById('reg-email').value.trim();
+            var pass = document.getElementById('reg-password').value;
+            var confirmPass = document.getElementById('reg-confirm-password').value;
+            var role = document.getElementById('reg-role').value;
+            var avatar = document.getElementById('reg-avatar-url').value || (role === 'Admin' ? 
+                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100' : 
+                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100');
+
+            if (pass !== confirmPass) {
+                Swal.fire({ icon: 'warning', title: 'รหัสผ่านไม่ตรงกัน', text: 'กรุณาตรวจสอบการกรอกรหัสผ่านอีกครั้ง' });
+                return;
+            }
+
+            var userData = {
+                name: name,
+                email: email,
+                password: pass,
+                role: role,
+                avatar: avatar
+            };
+
+            document.getElementById('btn-register-submit').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังบันทึกข้อมูล...</span>';
+            
+            callGasBackend('register', userData, function(res) {
+                document.getElementById('btn-register-submit').innerHTML = '<i class="fa-solid fa-user-check"></i> <span>ยืนยันการสมัครสมาชิก</span>';
+                if (res && res.success) {
+                    closeModal('modal-register');
+                    Swal.fire({ icon: 'success', title: 'สมัครสมาชิกสำเร็จ!', text: 'สามารถใช้รหัสผ่านที่ตั้งไว้เข้าสู่ระบบได้ทันที' });
+                    openModal('modal-login');
+                    document.getElementById('login-email').value = email;
+                    document.getElementById('login-password').value = pass;
+                } else {
+                    Swal.fire({ icon: 'error', title: 'ลงทะเบียนไม่สำเร็จ', text: res ? res.message : 'เกิดข้อผิดพลาด' });
+                }
+            }, function(err) {
+                document.getElementById('btn-register-submit').innerHTML = '<i class="fa-solid fa-user-check"></i> <span>ยืนยันการสมัครสมาชิก</span>';
+                Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err ? err.toString() : 'การส่งข้อมูลล้มเหลว' });
+            });
+        }
+
+        function handleLogout() {
+            APP_STATE.currentUser = null;
+            renderAuthNav();
+            navigateTo('home');
+            Swal.fire({ icon: 'info', title: 'ออกจากระบบเรียบร้อย', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+        }
+
+        function renderAuthNav() {
+            var container = document.getElementById('auth-nav-container');
+            if (!container) return;
+            
+            if (APP_STATE.currentUser) {
+                container.innerHTML = '' +
+                    '<div class="flex items-center space-x-2">' +
+                        '<button onclick="navigateTo(\'dashboard\')" class="flex items-center space-x-2 p-1.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-800 hover:bg-gold-50 dark:hover:bg-navy-800 transition-all">' +
+                            '<img src="' + APP_STATE.currentUser.Avatar + '" class="w-8 h-8 rounded-lg object-cover ring-2 ring-gold-500">' +
+                            '<span class="text-xs font-bold hidden sm:inline px-1 text-slate-700 dark:text-slate-200">' + APP_STATE.currentUser.Name + '</span>' +
+                        '</button>' +
+                        '<button onclick="handleLogout()" class="p-2 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-bold transition-colors" title="ออกจากระบบ">' +
+                            '<i class="fa-solid fa-right-from-bracket text-sm"></i>' +
+                        '</button>' +
+                    '</div>';
+            } else {
+                container.innerHTML = '' +
+                    '<div class="flex items-center space-x-1.5">' +
+                        '<button onclick="openModal(\'modal-login\')" class="px-3.5 py-2 rounded-xl gold-gradient-bg text-navy-950 font-bold text-xs shadow-gold-sm hover:opacity-90 transition-opacity">' +
+                            '<i class="fa-solid fa-right-to-bracket mr-1"></i>เข้าสู่ระบบ' +
+                        '</button>' +
+                        '<button onclick="openModal(\'modal-register\')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-gold-50 dark:hover:bg-navy-800 font-bold text-xs transition-colors border border-slate-200 dark:border-navy-800 hidden sm:inline-block">' +
+                            'สมัครสมาชิก' +
+                        '</button>' +
+                    '</div>';
+            }
+        }
+
+        function triggerAvatarUpload() {
+            var fileInput = document.getElementById('dash-avatar-input');
+            if (fileInput) fileInput.click();
+        }
+
+        function handleDashAvatarSelect(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function(evt) {
+                var base64Data = evt.target.result;
+                
+                var dashAvatar = document.getElementById('dash-user-avatar');
+                if (dashAvatar) dashAvatar.src = base64Data;
+
+                if (APP_STATE.currentUser) {
+                    APP_STATE.currentUser.Avatar = base64Data;
+                    renderAuthNav();
+
+                    if (APP_STATE.currentUser.Role === 'Admin') {
+                        var execImg = document.getElementById('exec-director-img');
+                        var execName = document.getElementById('exec-director-name');
+                        if (execImg) execImg.src = base64Data;
+                        if (execName) execName.innerText = APP_STATE.currentUser.Name;
+                    }
+                }
+
+                Swal.fire({ title: 'กำลังอัปโหลดรูปภาพ...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+                
+                callGasBackend('uploadFile', { base64Data: base64Data, fileName: 'avatar_' + (APP_STATE.currentUser ? APP_STATE.currentUser.UserID : 'user') }, function(res) {
+                    Swal.close();
+                    if (res && res.success) {
+                        APP_STATE.currentUser.Avatar = res.url;
+                        if (dashAvatar) dashAvatar.src = res.url;
+                        renderAuthNav();
+                        callGasBackend('updateAvatar', { userId: APP_STATE.currentUser.UserID, avatarUrl: res.url });
+                        Swal.fire({ icon: 'success', title: 'อัปโหลดรูปโปรไฟล์เรียบร้อย', toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 });
+                    }
+                }, function() {
+                    Swal.close();
+                    Swal.fire({ icon: 'success', title: 'เปลี่ยนรูปโปรไฟล์เรียบร้อย', toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 });
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleRegAvatarSelect(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+
+            var idle = document.getElementById('reg-avatar-idle');
+            var loading = document.getElementById('reg-avatar-loading');
+            var preview = document.getElementById('reg-avatar-preview');
+            var img = document.getElementById('reg-avatar-img');
+
+            idle.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            var reader = new FileReader();
+            reader.onload = function(evt) {
+                var base64Data = evt.target.result;
+
+                callGasBackend('uploadFile', { base64Data: base64Data, fileName: 'reg_avatar_' + Date.now() }, function(res) {
+                    loading.classList.add('hidden');
+                    if (res && res.success) {
+                        document.getElementById('reg-avatar-url').value = res.url;
+                        img.src = res.url;
+                        preview.classList.remove('hidden');
+                    } else {
+                        document.getElementById('reg-avatar-url').value = base64Data;
+                        img.src = base64Data;
+                        preview.classList.remove('hidden');
+                    }
+                }, function() {
+                    loading.classList.add('hidden');
+                    document.getElementById('reg-avatar-url').value = base64Data;
+                    img.src = base64Data;
+                    preview.classList.remove('hidden');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleDriveImageSelect(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+
+            var idleState = document.getElementById('upload-idle-state');
+            var loadingState = document.getElementById('upload-loading-state');
+            var previewState = document.getElementById('upload-preview-state');
+
+            idleState.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            previewState.classList.add('hidden');
+
+            var reader = new FileReader();
+            reader.onload = function(evt) {
+                var img = new Image();
+                img.onload = function() {
+                    var canvas = document.createElement('canvas');
+                    var ctx = canvas.getContext('2d');
+                    var maxDim = 1200;
+                    var width = img.width;
+                    var height = img.height;
+
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height *= maxDim / width;
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width *= maxDim / height;
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    var base64Data = canvas.toDataURL('image/jpeg', 0.85);
+
+                    callGasBackend('uploadFile', { base64Data: base64Data, fileName: file.name }, function(res) {
+                        loadingState.classList.add('hidden');
+                        if (res && res.success) {
+                            document.getElementById('form-news-image').value = res.url;
+                            document.getElementById('drive-preview-img').src = res.url;
+                            previewState.classList.remove('hidden');
+                            Swal.fire({ icon: 'success', title: 'อัปโหลดลง Google Drive สำเร็จ', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                        } else {
+                            idleState.classList.remove('hidden');
+                            Swal.fire({ icon: 'error', title: 'อัปโหลดภาพไม่สำเร็จ', text: res ? res.error : 'เกิดข้อผิดพลาด' });
+                        }
+                    }, function(err) {
+                        loadingState.classList.add('hidden');
+                        document.getElementById('form-news-image').value = base64Data;
+                        document.getElementById('drive-preview-img').src = base64Data;
+                        previewState.classList.remove('hidden');
+                        Swal.fire({ icon: 'success', title: 'พรีวิวรูปภาพเรียบร้อย', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                    });
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleGlobalSearch(e) {
+            APP_STATE.searchQuery = e.target.value.toLowerCase().trim();
+            renderNewsGrid();
+        }
+
+        function renderTicker() {
+            var breaking = APP_STATE.news.filter(function(n) { return n.IsBreaking || n.Category === 'ข่าวด่วน'; });
+            var container = document.getElementById('breaking-ticker-content');
+            if (!container) return;
+            
+            if (breaking.length === 0) {
+                container.innerHTML = '<span class="mx-4 font-semibold">ไม่มีประกาศข่าวด่วนในขณะนี้</span>';
+                return;
+            }
+            container.innerHTML = breaking.map(function(n) {
+                return '<span class="cursor-pointer hover:underline mx-4 font-bold text-gold-300" onclick="navigateTo(\'detail\', \'' + n.NewsID + '\')">📢 ' + n.Title + ' (' + n.CreateDate + ')</span>';
+            }).join('');
+        }
+
+        function renderCategories() {
+            var container = document.getElementById('category-pills-container');
+            var categorySelect = document.getElementById('form-news-category');
+
+            if (container) {
+                var html = '<button onclick="filterByCategory(\'all\')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ' + (APP_STATE.selectedCategory === 'all' ? 'gold-gradient-bg text-navy-950 shadow-gold-sm' : 'bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300 hover:bg-gold-50 border border-slate-200 dark:border-navy-700') + '">ทั้งหมด</button>';
+                APP_STATE.categories.forEach(function(c) {
+                    var active = APP_STATE.selectedCategory === c.Name;
+                    html += '<button onclick="filterByCategory(\'' + c.Name + '\')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ' + (active ? 'gold-gradient-bg text-navy-950 shadow-gold-sm' : 'bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300 hover:bg-gold-50 border border-slate-200 dark:border-navy-700') + '">' + c.Name + '</button>';
+                });
+                container.innerHTML = html;
+            }
+
+            if (categorySelect) {
+                categorySelect.innerHTML = APP_STATE.categories.map(function(c) {
+                    return '<option value="' + c.Name + '">' + c.Name + '</option>';
+                }).join('');
+            }
+        }
+
+        function filterByCategory(cat) {
+            APP_STATE.selectedCategory = cat;
+            renderCategories();
+            renderNewsGrid();
+        }
+
+        function applyFilters() { renderNewsGrid(); }
+
+        function renderHeroBanner() {
+            var approvedNews = APP_STATE.news.filter(function(n) { return n.Status === 'Approved'; });
+            var mainBanner = approvedNews[0] || APP_STATE.news[0];
+            var secondary = approvedNews.slice(1, 4);
+
+            var heroContainer = document.getElementById('hero-banner-container');
+            var secondaryContainer = document.getElementById('hero-secondary-container');
+
+            if (mainBanner && heroContainer) {
+                heroContainer.innerHTML = '' +
+                    '<img src="' + mainBanner.Image + '" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700">' +
+                    '<div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-transparent"></div>' +
+                    '<div class="absolute inset-0 bg-gradient-to-r from-navy-950/80 via-transparent to-transparent"></div>' +
+                    '<div class="relative z-10 p-6 sm:p-10 md:p-12 space-y-4 text-white max-w-4xl">' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                            '<span class="px-4 py-1.5 rounded-full text-xs font-black gold-gradient-bg text-navy-950 shadow-gold-sm uppercase tracking-wider">' + mainBanner.Category + '</span>' +
+                            '<span class="px-3 py-1 rounded-full text-xs font-bold bg-navy-900/80 text-gold-300 border border-gold-500/30"><i class="fa-solid fa-star mr-1 text-gold-400"></i>ข่าวเด่นองค์กร</span>' +
+                        '</div>' +
+                        '<h2 onclick="navigateTo(\'detail\', \'' + mainBanner.NewsID + '\')" class="text-2xl sm:text-4xl lg:text-5xl font-black cursor-pointer hover:text-gold-300 transition-colors leading-tight drop-shadow-md">' + mainBanner.Title + '</h2>' +
+                        '<p class="text-xs sm:text-base text-slate-200 line-clamp-3 sm:line-clamp-2 leading-relaxed max-w-3xl font-normal">' + mainBanner.Detail + '</p>' +
+                        '<div class="flex flex-wrap items-center gap-4 pt-2 text-xs sm:text-sm text-slate-300 font-medium">' +
+                            '<span><i class="fa-regular fa-user text-gold-400 mr-1.5"></i>' + mainBanner.Author + '</span>' +
+                            '<span><i class="fa-regular fa-calendar text-gold-400 mr-1.5"></i>' + mainBanner.CreateDate + '</span>' +
+                            '<span><i class="fa-regular fa-eye text-gold-400 mr-1.5"></i>' + (mainBanner.Views || 0) + ' เข้าชม</span>' +
+                            '<button onclick="navigateTo(\'detail\', \'' + mainBanner.NewsID + '\')" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-navy-950 font-bold hover:opacity-90 transition-all shadow-gold-sm flex items-center space-x-2 ml-auto sm:ml-0">' +
+                                '<span>อ่านรายละเอียดข่าว</span>' +
+                                '<i class="fa-solid fa-arrow-right"></i>' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            if (secondaryContainer) {
+                secondaryContainer.innerHTML = secondary.map(function(item) {
+                    return '' +
+                        '<div onclick="navigateTo(\'detail\', \'' + item.NewsID + '\')" class="relative rounded-2xl overflow-hidden shadow-md bg-navy-950 h-44 flex items-end cursor-pointer group border border-gold-500/20 card-gold-hover">' +
+                            '<img src="' + item.Image + '" class="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500">' +
+                            '<div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>' +
+                            '<div class="relative z-10 p-4 text-white space-y-1.5 w-full">' +
+                                '<div class="flex items-center justify-between">' +
+                                    '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold gold-gradient-bg text-navy-950 shadow-sm">' + item.Category + '</span>' +
+                                    '<span class="text-[10px] text-slate-300"><i class="fa-regular fa-calendar text-gold-400 mr-1"></i>' + item.CreateDate + '</span>' +
+                                '</div>' +
+                                '<h3 class="text-xs sm:text-sm font-bold line-clamp-2 group-hover:text-gold-300 transition-colors leading-snug">' + item.Title + '</h3>' +
+                            '</div>' +
+                        '</div>';
+                }).join('');
+            }
+        }
+
+        function renderNewsGrid() {
+            var filtered = APP_STATE.news.filter(function(n) { return n.Status === 'Approved'; });
+
+            if (APP_STATE.selectedCategory !== 'all') {
+                filtered = filtered.filter(function(n) { return n.Category === APP_STATE.selectedCategory; });
+            }
+
+            if (APP_STATE.searchQuery) {
+                filtered = filtered.filter(function(n) { 
+                    return n.Title.toLowerCase().indexOf(APP_STATE.searchQuery) !== -1 || 
+                           n.Detail.toLowerCase().indexOf(APP_STATE.searchQuery) !== -1;
+                });
+            }
+
+            var sortVal = document.getElementById('filter-sort') ? document.getElementById('filter-sort').value : 'newest';
+            if (sortVal === 'newest') {
+                filtered.sort(function(a, b) { return new Date(b.CreateDate) - new Date(a.CreateDate); });
+            } else if (sortVal === 'popular') {
+                filtered.sort(function(a, b) { return (b.Views || 0) - (a.Views || 0); });
+            } else if (sortVal === 'oldest') {
+                filtered.sort(function(a, b) { return new Date(a.CreateDate) - new Date(b.CreateDate); });
+            }
+
+            var badge = document.getElementById('news-count-badge');
+            if (badge) badge.innerText = filtered.length + ' รายการ';
+
+            var container = document.getElementById('news-grid-container');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="col-span-full py-12 text-center text-slate-400"><i class="fa-solid fa-newspaper text-4xl mb-3 text-gold-500"></i><p class="text-sm font-medium">ไม่พบรายการข่าวสารในหมวดหมู่นี้</p></div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(function(item) {
+                return '' +
+                    '<div class="bg-white dark:bg-navy-900 rounded-3xl overflow-hidden shadow-sm border border-gold-500/20 card-gold-hover flex flex-col justify-between">' +
+                        '<div>' +
+                            '<div class="relative overflow-hidden h-44">' +
+                                '<img src="' + item.Image + '" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="navigateTo(\'detail\', \'' + item.NewsID + '\')">' +
+                                '<span class="absolute top-3 left-3 text-[10px] font-bold px-3 py-1 rounded-full gold-gradient-bg text-navy-950 shadow-md">' + item.Category + '</span>' +
+                            '</div>' +
+                            '<div class="p-5 space-y-2">' +
+                                '<h4 onclick="navigateTo(\'detail\', \'' + item.NewsID + '\')" class="font-bold text-sm sm:text-base text-navy-900 dark:text-slate-100 line-clamp-2 hover:text-gold-500 cursor-pointer transition-colors leading-snug">' + item.Title + '</h4>' +
+                                '<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">' + item.Detail + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="p-5 border-t border-slate-100 dark:border-navy-800 flex items-center justify-between text-xs text-slate-400">' +
+                            '<div class="flex items-center space-x-3">' +
+                                '<span><i class="fa-regular fa-calendar mr-1 text-gold-500"></i>' + item.CreateDate + '</span>' +
+                                '<span><i class="fa-regular fa-eye mr-1 text-gold-500"></i>' + (item.Views || 0) + '</span>' +
+                            '</div>' +
+                            '<button onclick="navigateTo(\'detail\', \'' + item.NewsID + '\')" class="text-gold-600 dark:text-gold-400 font-extrabold hover:underline">อ่านเพิ่ม</button>' +
+                        '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderPopularWidget() {
+            var sorted = APP_STATE.news.filter(function(n) { return n.Status === 'Approved'; }).sort(function(a, b) { return (b.Views || 0) - (a.Views || 0); }).slice(0, 5);
+            var container = document.getElementById('popular-news-widget');
+            if (!container) return;
+
+            container.innerHTML = sorted.map(function(item, idx) {
+                return '' +
+                    '<div onclick="navigateTo(\'detail\', \'' + item.NewsID + '\')" class="flex items-center space-x-3 cursor-pointer group p-2 rounded-2xl hover:bg-gold-50 dark:hover:bg-navy-800/60 transition-colors">' +
+                        '<span class="w-7 h-7 rounded-xl ' + (idx === 0 ? 'gold-gradient-bg text-navy-950 font-black shadow-gold-sm' : 'bg-slate-100 dark:bg-navy-800 text-slate-500 font-bold') + ' text-xs flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+                        '<h5 class="text-xs font-semibold line-clamp-2 group-hover:text-gold-500 text-navy-900 dark:text-slate-200 transition-colors">' + item.Title + '</h5>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function updateStatsWidget() {
+            var approved = APP_STATE.news.filter(function(n) { return n.Status === 'Approved'; });
+            var totalViews = approved.reduce(function(sum, item) { return sum + (Number(item.Views) || 0); }, 0);
+
+            var totalElem = document.getElementById('stat-widget-total');
+            var viewsElem = document.getElementById('stat-widget-views');
+
+            if (totalElem) totalElem.innerText = approved.length;
+            if (viewsElem) viewsElem.innerText = totalViews;
+        }
+
+        function renderNewsDetail(newsId) {
+            var item = APP_STATE.news.find(function(n) { return n.NewsID === newsId; });
+            if (!item) return;
+
+            item.Views = (Number(item.Views) || 0) + 1;
+            updateStatsWidget();
+
+            var container = document.getElementById('news-detail-content');
+            if (container) {
+                container.innerHTML = '' +
+                    '<div class="space-y-3">' +
+                        '<div class="flex items-center space-x-2">' +
+                            '<span class="px-3.5 py-1 rounded-full text-xs font-bold gold-gradient-bg text-navy-950 shadow-gold-sm">' + item.Category + '</span>' +
+                            '<span class="text-xs text-slate-400"><i class="fa-regular fa-eye mr-1 text-gold-500"></i>' + item.Views + ' เข้าชม</span>' +
+                        '</div>' +
+                        '<h1 class="text-2xl sm:text-3xl font-black text-navy-900 dark:text-slate-100 leading-snug">' + item.Title + '</h1>' +
+                        '<div class="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-slate-100 dark:border-navy-800">' +
+                            '<span><i class="fa-regular fa-user mr-1 text-gold-500"></i>ผู้เขียน: ' + item.Author + '</span>' +
+                            '<span><i class="fa-regular fa-calendar mr-1 text-gold-500"></i>วันที่: ' + item.CreateDate + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<img src="' + item.Image + '" class="w-full h-72 sm:h-96 object-cover rounded-3xl shadow-md border border-gold-500/20">' +
+                    '<div class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line">' + item.Detail + '</div>';
+            }
+
+            renderComments(item);
+        }
+
+        function renderComments(item) {
+            var commentsList = document.getElementById('comments-list');
+            if (!commentsList) return;
+            var comments = item.Comments || [];
+
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<p class="text-xs text-slate-400 py-2">ยังไม่มีความคิดเห็น ร่วมแชร์ความคิดเห็นแรกได้เลย</p>';
+                return;
+            }
+
+            commentsList.innerHTML = comments.map(function(c) {
+                return '' +
+                    '<div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-800/50 border border-slate-200/60 dark:border-navy-700 space-y-1">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<span class="font-bold text-xs text-navy-900 dark:text-slate-200">' + c.user + '</span>' +
+                            '<span class="text-[10px] text-slate-400">' + c.date + '</span>' +
+                        '</div>' +
+                        '<p class="text-xs text-slate-600 dark:text-slate-300">' + c.text + '</p>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function addComment() {
+            var input = document.getElementById('input-comment');
+            var text = input ? input.value.trim() : '';
+
+            if (!text) {
+                Swal.fire({ icon: 'warning', title: 'กรุณากรอกความคิดเห็น', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                return;
+            }
+
+            var newsItem = APP_STATE.news.find(function(n) { return n.NewsID === APP_STATE.currentNewsId; });
+            if (newsItem) {
+                if (!newsItem.Comments) newsItem.Comments = [];
+                var newComment = {
+                    NewsID: newsItem.NewsID,
+                    user: APP_STATE.currentUser ? APP_STATE.currentUser.Name : 'ผู้ใช้งานทั่วไป',
+                    text: text,
+                    date: new Date().toISOString().split('T')[0]
+                };
+                newsItem.Comments.push(newComment);
+                input.value = '';
+                renderComments(newsItem);
+
+                callGasBackend('saveComment', { NewsID: newsItem.NewsID, User: newComment.user, Comment: text });
+                Swal.fire({ icon: 'success', title: 'เพิ่มความคิดเห็นเรียบร้อย', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        function renderDashboard() {
+            if (!APP_STATE.currentUser) {
+                openModal('modal-login');
+                return;
+            }
+
+            var nameElem = document.getElementById('dash-user-name');
+            var roleElem = document.getElementById('dash-user-role-badge');
+            var emailElem = document.getElementById('dash-user-email');
+            var avatarElem = document.getElementById('dash-user-avatar');
+
+            if (nameElem) nameElem.innerText = APP_STATE.currentUser.Name;
+            if (roleElem) roleElem.innerText = APP_STATE.currentUser.Role;
+            if (emailElem) emailElem.innerText = APP_STATE.currentUser.Email;
+            if (avatarElem) avatarElem.src = APP_STATE.currentUser.Avatar;
+
+            var pendingNews = APP_STATE.news.filter(function(n) { return n.Status === 'Pending'; });
+            var pendingBadge = document.getElementById('badge-pending-count');
+            if (pendingBadge) pendingBadge.innerText = pendingNews.length;
+
+            var approvalTab = document.getElementById('tab-btn-approval');
+            if (approvalTab) {
+                if (APP_STATE.currentUser.Role === 'Admin') {
+                    approvalTab.classList.remove('hidden');
+                } else {
+                    approvalTab.classList.add('hidden');
+                }
+            }
+
+            updateDashStats();
+            renderDashTable();
+            renderAdminApprovalTable();
+        }
+
+        function updateDashStats() {
+            var total = APP_STATE.news.length;
+            var pending = APP_STATE.news.filter(function(n) { return n.Status === 'Pending'; }).length;
+            var approved = APP_STATE.news.filter(function(n) { return n.Status === 'Approved'; }).length;
+            var views = APP_STATE.news.reduce(function(sum, item) { return sum + (Number(item.Views) || 0); }, 0);
+
+            var statTotal = document.getElementById('dash-stat-total');
+            var statPending = document.getElementById('dash-stat-pending');
+            var statApproved = document.getElementById('dash-stat-approved');
+            var statViews = document.getElementById('dash-stat-views');
+
+            if (statTotal) statTotal.innerText = total;
+            if (statPending) statPending.innerText = pending;
+            if (statApproved) statApproved.innerText = approved;
+            if (statViews) statViews.innerText = views;
+        }
+
+        function switchDashTab(tab) {
+            ['overview', 'mynews', 'admin-approval'].forEach(function(t) {
+                var el = document.getElementById('dash-tab-' + t);
+                if (el) el.classList.add('hidden');
+                var btn = document.getElementById('tab-btn-' + t);
+                if (btn) {
+                    btn.classList.remove('border-gold-500', 'text-gold-600', 'dark:text-gold-400');
+                    btn.classList.add('border-transparent', 'text-slate-500');
+                }
+            });
+
+            var active = document.getElementById('dash-tab-' + tab);
+            if (active) active.classList.remove('hidden');
+
+            var activeBtn = document.getElementById('tab-btn-' + tab);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+                activeBtn.classList.add('border-gold-500', 'text-gold-600', 'dark:text-gold-400');
+            }
+        }
+
+        function renderDashTable() {
+            var tableBody = document.getElementById('dash-news-table-body');
+            if (!tableBody) return;
+
+            var myNews = (APP_STATE.currentUser && APP_STATE.currentUser.Role === 'Admin') ? 
+                APP_STATE.news : 
+                APP_STATE.news.filter(function(n) { return n.UserID === (APP_STATE.currentUser ? APP_STATE.currentUser.UserID : ''); });
+
+            if (myNews.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ยังไม่มีรายการข่าวสารที่สร้าง</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = myNews.map(function(item) {
+                var badgeClass = item.Status === 'Approved' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
+                                item.Status === 'Pending' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' :
+                                'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300';
+                
+                return '' +
+                    '<tr class="hover:bg-slate-50 dark:hover:bg-navy-800/40 transition-colors">' +
+                        '<td class="px-4 py-3 font-semibold text-xs text-navy-900 dark:text-slate-200">' + item.Title + '</td>' +
+                        '<td class="px-4 py-3 text-xs">' + item.Category + '</td>' +
+                        '<td class="px-4 py-3 text-xs"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ' + badgeClass + '">' + item.Status + '</span></td>' +
+                        '<td class="px-4 py-3 text-xs">' + (item.Views || 0) + '</td>' +
+                        '<td class="px-4 py-3 text-xs">' + item.CreateDate + '</td>' +
+                        '<td class="px-4 py-3 text-right space-x-1">' +
+                            '<button onclick="deleteNews(\'' + item.NewsID + '\')" class="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors" title="ลบข่าว"><i class="fa-solid fa-trash"></i></button>' +
+                        '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function renderAdminApprovalTable() {
+            var tableBody = document.getElementById('admin-approval-table-body');
+            if (!tableBody) return;
+
+            var pendingNews = APP_STATE.news.filter(function(n) { return n.Status === 'Pending'; });
+
+            if (pendingNews.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ไม่มีข่าวสารที่รอการอนุมัติในขณะนี้</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = pendingNews.map(function(item) {
+                return '' +
+                    '<tr class="hover:bg-slate-50 dark:hover:bg-navy-800/40 transition-colors">' +
+                        '<td class="px-4 py-3 font-semibold text-xs text-navy-900 dark:text-slate-200">' + item.Title + '</td>' +
+                        '<td class="px-4 py-3 text-xs">' + item.Author + '</td>' +
+                        '<td class="px-4 py-3 text-xs">' + item.Category + '</td>' +
+                        '<td class="px-4 py-3 text-xs">' + item.CreateDate + '</td>' +
+                        '<td class="px-4 py-3 text-right space-x-2">' +
+                            '<button onclick="approveNews(\'' + item.NewsID + '\', \'Approved\')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm">อนุมัติ</button>' +
+                            '<button onclick="approveNews(\'' + item.NewsID + '\', \'Reject\')" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white font-bold text-xs shadow-sm">ปฏิเสธ</button>' +
+                        '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function approveNews(newsId, status) {
+            var item = APP_STATE.news.find(function(n) { return n.NewsID === newsId; });
+            if (item) {
+                item.Status = status;
+                callGasBackend('approveNews', { newsId: newsId, status: status });
+                renderDashboard();
+                renderHeroBanner();
+                renderNewsGrid();
+                Swal.fire('เรียบร้อย', 'ทำรายการ ' + status + ' สำเร็จแล้ว', 'success');
+            }
+        }
+
+        function deleteNews(newsId) {
+            Swal.fire({
+                title: 'ยืนยันการลบข่าวสาร?',
+                text: "ข้อมูลข่าวสารนี้จะถูกลบออกจากระบบ",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'ลบข้อมูล',
+                cancelButtonText: 'ยกเลิก'
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    APP_STATE.news = APP_STATE.news.filter(function(n) { return n.NewsID !== newsId; });
+                    callGasBackend('deleteNews', { newsId: newsId });
+                    renderDashboard();
+                    renderNewsGrid();
+                    Swal.fire('ลบเรียบร้อย', 'ข่าวสารถูกลบเรียบร้อยแล้ว', 'success');
+                }
+            });
+        }
+
+        function openCreateNewsModal() {
+            renderCategories();
+            document.getElementById('upload-idle-state').classList.remove('hidden');
+            document.getElementById('upload-loading-state').classList.add('hidden');
+            document.getElementById('upload-preview-state').classList.add('hidden');
+            document.getElementById('form-news-image').value = '';
+            document.getElementById('form-news-title').value = '';
+            document.getElementById('form-news-detail').innerText = 'พิมพ์รายละเอียดข่าวที่นี่...';
+            openModal('modal-news-form');
+        }
+
+        function handleSaveNews(e) {
+            e.preventDefault();
+            var title = document.getElementById('form-news-title').value;
+            var category = document.getElementById('form-news-category').value;
+            var image = document.getElementById('form-news-image').value || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800';
+            var detail = document.getElementById('form-news-detail').innerText;
+
+            var user = APP_STATE.currentUser || { Name: 'ผู้ดูแลระบบ (Admin)', UserID: 'ADMIN01', Role: 'Admin' };
+
+            var newItem = {
+                NewsID: 'N' + Date.now(),
+                Title: title,
+                Category: category,
+                Detail: detail,
+                Image: image,
+                Author: user.Name,
+                UserID: user.UserID,
+                Status: user.Role === 'Admin' ? 'Approved' : 'Pending',
+                Views: 0,
+                CreateDate: new Date().toISOString().split('T')[0]
+            };
+
+            APP_STATE.news.unshift(newItem);
+            callGasBackend('saveNews', newItem);
+
+            closeModal('modal-news-form');
+            Swal.fire('สำเร็จ', 'บันทึกข่าวสารเรียบร้อยแล้ว', 'success');
+
+            renderHeroBanner();
+            renderNewsGrid();
+            if (APP_STATE.currentView === 'dashboard') renderDashboard();
+        }
+
+        function initCharts() {
+            var ctxMonthly = document.getElementById('monthlyNewsChart') ? document.getElementById('monthlyNewsChart').getContext('2d') : null;
+            var ctxCat = document.getElementById('categoryPieChart') ? document.getElementById('categoryPieChart').getContext('2d') : null;
+            if (!ctxMonthly || !ctxCat || typeof Chart === 'undefined') return;
+
+            new Chart(ctxMonthly, {
+                type: 'line',
+                data: {
+                    labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.'],
+                    datasets: [{ 
+                        label: 'จำนวนข่าว', 
+                        data: [4, 7, 5, 12, 9, 14, 11, 18], 
+                        borderColor: '#f59e0b', 
+                        backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: APP_STATE.categories.map(function(c) { return c.Name; }),
+                    datasets: [{ 
+                        data: [5, 3, 2, 4, 3], 
+                        backgroundColor: APP_STATE.categories.map(function(c) { return c.Color; }) 
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function onDataLoaded(data) {
+            if (data) {
+                if (data.news && data.news.length > 0) APP_STATE.news = data.news;
+                if (data.categories && data.categories.length > 0) APP_STATE.categories = data.categories;
+            }
+            renderTicker();
+            renderCategories();
+            renderHeroBanner();
+            renderNewsGrid();
+            renderPopularWidget();
+            updateStatsWidget();
+        }
+
+        // INITIALIZATION ON WINDOW LOAD
+        window.onload = function() {
+            APP_STATE.currentUser = null;
+
+            callGasBackend('getAllData', {}, function(res) {
+                if (res && res.success) onDataLoaded(res);
+            });
+
+            renderAuthNav();
+            renderTicker();
+            renderCategories();
+            renderHeroBanner();
+            renderNewsGrid();
+            renderPopularWidget();
+            updateStatsWidget();
+            initCharts();
+        };
+    </script>
+</body>
+</html>
